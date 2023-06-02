@@ -17,7 +17,7 @@ EAI!👋 Sou o Davicjc, estou sempre em constante evolução na área👨‍💻
 [![instagram](https://img.shields.io/badge/instagram-e75480?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/davicjc/)
 [![linkedin](https://img.shields.io/badge/linkedin-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/davicjc/)
 
- - E-mail: [contato@davicjc.com]() "Mais usado"
+ - E-mail: [contato@davicjc.com]() "Mais utilizado"
  - Telegram: [@Davicjc](https://t.me/Davicjc)
               
 
