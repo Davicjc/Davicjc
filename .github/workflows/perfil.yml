@@ -29,7 +29,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "Davi Castro"
-            git config user.email "contato@davicjc.com"
+            git config user.email "85232130+Davicjc@users.noreply.github.com"
             git add -A README.md README-en.md PROJETOS.md perfil/svg
             git commit -m "perfil: atualizado a partir de projetos.json"
             git push
