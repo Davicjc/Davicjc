@@ -211,38 +211,40 @@
 <sub>RPKI monitoring for your ASN with Telegram alerts</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/Davicjc/telemetry-portal"><img src="https://raw.githubusercontent.com/Davicjc/telemetry-portal/main/.github/readme/banner.png" alt="Telemetry Portal" width="100%"></a><br>
-<a href="https://github.com/Davicjc/telemetry-portal"><b>Telemetry Portal</b></a><br>
-<sub>🛠️ In development</sub><br>
-<sub>OSPF and BFD from MikroTik routers in a custom dashboard</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <a href="https://velocidadeteste.audicomtelecom.com.br/"><img src="imagens/projetos/VelocidadeTesteAudicom.jpg" alt="Teste de Velocidade Audicom" width="100%"></a><br>
 <a href="https://velocidadeteste.audicomtelecom.com.br/"><b>Teste de Velocidade Audicom</b></a><br>
 <sub>✅ Live · <code>🔒 Private</code></sub><br>
 <sub>Custom speed test and technician scheduling</sub>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="https://davicjc.github.io/Crm_Alpa-Solutions/"><img src="imagens/projetos/Crm_Alpa-Solutions.jpg" alt="Valoria CRM" width="100%"></a><br>
 <a href="https://davicjc.github.io/Crm_Alpa-Solutions/"><b>Valoria CRM</b></a><br>
 <sub>✅ Live · <code>🔒 Private</code></sub><br>
 <sub>White-label CRM/ERP for field operations</sub>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="https://davicjc.github.io/SocioVerdao/"><img src="imagens/projetos/SocioVerdao.jpg" alt="Sócio Verdão" width="100%"></a><br>
 <a href="https://davicjc.github.io/SocioVerdao/"><b>Sócio Verdão</b></a><br>
 <sub>🛠️ In development · <code>🔒 Private</code></sub><br>
 <sub>UEC member portal: digital card, football, open accounts, votes and the Olympic village</sub>
 </td>
-<td width="50%" valign="top">
-<a href="https://davicjc.github.io/UberlandiaEsporte/"><img src="imagens/projetos/UberlandiaEsporte.jpg" alt="Uberlândia Esporte Clube" width="100%"></a><br>
+</tr>
+<tr>
+<td colspan="2" align="center" valign="top">
+<a href="https://davicjc.github.io/UberlandiaEsporte/"><img src="imagens/projetos/UberlandiaEsporte.jpg" alt="Uberlândia Esporte Clube" width="50%"></a><br>
 <a href="https://davicjc.github.io/UberlandiaEsporte/"><b>Uberlândia Esporte Clube</b></a><br>
 <sub>🛠️ In development · <code>🔒 Private</code></sub><br>
 <sub>The club&#x27;s home page: LED screen, titles, squad on the pitch, schedule and admin panel</sub>
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center" valign="top">
+<a href="https://github.com/Davicjc/telemetry-portal"><img src="https://raw.githubusercontent.com/Davicjc/telemetry-portal/main/.github/readme/banner.png" alt="Telemetry Portal" width="100%"></a><br>
+<a href="https://github.com/Davicjc/telemetry-portal"><b>Telemetry Portal</b></a><br>
+<sub>🛠️ In development</sub><br>
+<sub>OSPF and BFD from MikroTik routers in a custom dashboard</sub>
 </td>
 </tr>
 </table>

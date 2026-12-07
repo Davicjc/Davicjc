@@ -855,6 +855,7 @@
   {
    "repo": "telemetry-portal",
    "titulo": "Telemetry Portal",
+   "largura": "inteira",
    "privado": false,
    "fork": false,
    "origem": "empresa",

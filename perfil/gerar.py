@@ -309,7 +309,7 @@ def imagem_tema(base, alt, larg="100%"):
             f'  <img src="perfil/svg/{claro}?v={versao(claro)}" alt="{esc(alt)}" width="{larg}">\n</picture>')
 
 
-def cartao(p, idioma, inteiro=False):
+def cartao(p, idioma, inteiro=False, largura_img=None):
     if p["privado"]:
         arq = os.path.join(RAIZ, "imagens", "projetos", p["repo"] + ".jpg")
         img = f"imagens/projetos/{p['repo']}.jpg" if os.path.exists(arq) else None
@@ -320,7 +320,8 @@ def cartao(p, idioma, inteiro=False):
     selo = f'{EMOJI[sit]} {SITUACAO[sit][1 if idioma == "pt" else 2]}'
     tag = ("🔒 Privado" if idioma == "pt" else "🔒 Private") if p["privado"] else ""
     texto = (p.get("proposito_en") or p["proposito"]) if idioma == "en" else p["proposito"]
-    figura = f'<img src="{img}" alt="{esc(p["titulo"])}" width="{"50%" if inteiro else "100%"}">' if img else ""
+    w = largura_img or ("50%" if inteiro else "100%")
+    figura = f'<img src="{img}" alt="{esc(p["titulo"])}" width="{w}">' if img else ""
     if link and figura:
         figura = f'<a href="{link}">{figura}</a>'
     titulo = f'<b>{esc(p["titulo"])}</b>'
@@ -342,10 +343,14 @@ def cartao(p, idioma, inteiro=False):
 
 
 def grade(lista, idioma):
+    normais = [p for p in lista if p.get("largura") != "inteira"]
+    largos = [p for p in lista if p.get("largura") == "inteira"]
     linhas = ["<table>"]
-    for i in range(0, len(lista), 2):
-        par = lista[i:i + 2]
+    for i in range(0, len(normais), 2):
+        par = normais[i:i + 2]
         linhas.append("<tr>\n" + "\n".join(cartao(p, idioma, inteiro=len(par) == 1) for p in par) + "\n</tr>")
+    for p in largos:
+        linhas.append("<tr>\n" + cartao(p, idioma, inteiro=True, largura_img="100%") + "\n</tr>")
     linhas.append("</table>")
     return "\n".join(linhas)
 
