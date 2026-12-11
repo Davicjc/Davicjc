@@ -3,10 +3,10 @@
 
 <a href="https://davicjc.com">
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="perfil/svg/topo-celular-escuro.svg?v=3a79a089">
-  <source media="(max-width: 600px)" srcset="perfil/svg/topo-celular-claro.svg?v=6816e2e4">
-  <source media="(prefers-color-scheme: dark)" srcset="perfil/svg/topo-escuro.svg?v=2aa50bca">
-  <img src="perfil/svg/topo-claro.svg?v=5b279e06" alt="Davi Castro, desenvolvedor full stack e infraestrutura de redes" width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="perfil/svg/inicio-celular-escuro.svg?v=3a79a089">
+  <source media="(max-width: 600px)" srcset="perfil/svg/inicio-celular-claro.svg?v=6816e2e4">
+  <source media="(prefers-color-scheme: dark)" srcset="perfil/svg/inicio-escuro.svg?v=2aa50bca">
+  <img src="perfil/svg/inicio-claro.svg?v=5b279e06" alt="Davi Castro, desenvolvedor full stack e infraestrutura de redes" width="100%">
 </picture>
 </a>
 
@@ -59,23 +59,6 @@
 <tr>
 <td width="50%" valign="top"><sub><code>certificações</code></sub><br>Microsoft Azure: banco de dados, migração de cargas, soluções de IA e Copilot · Segurança da Informação · LGPD · Python (Alura)</td>
 <td width="50%" valign="top"><sub><code>idiomas</code></sub><br>Português nativo · Inglês avançado, com anos de atendimento técnico a empresas de fora</td>
-</tr>
-</table>
-
-## Código aberto
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/claude-agy"><b>claude-agy</b></a><br><sub>Plugin do Claude Code que divide o trabalho com o agy (Gemini): tarefas em paralelo, imagem, áudio e revisão cruzada.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/Speed-CJC"><b>Speed-CJC</b></a><br><sub>Teste de velocidade para rodar no próprio servidor, com diagnóstico de NAT, MTU e rota. Node.js e SQLite.</sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/Ecolyra"><b>Ecolyra</b></a><br><sub>Letras traduzidas em tempo real que escutam a música, em qualquer player do Windows.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/FaceSafety"><b>Face Safety</b></a><br><sub>Cadastro de rostos e reconhecimento facial pela câmera, em Python. Primeiro lugar na faculdade.</sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/toquepad-linux"><b>ToquePad</b></a><br><sub>O celular vira controle de Xbox sem fio no Linux, direto do navegador, para até 4 jogadores.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/cjc-tune"><b>CJC Tune</b></a><br><sub>Equalizador e efeitos de som para o Linux inteiro.</sub></td>
 </tr>
 </table>
 
