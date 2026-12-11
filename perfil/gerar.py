@@ -513,7 +513,7 @@ def montar_readme(idioma):
     alt = {"pt": ("Davi Castro, desenvolvedor full stack e infraestrutura de redes", "Números", "Mapa dos projetos"),
            "en": ("Davi Castro, full-stack developer and network infrastructure", "Numbers", "Project map")}[idioma]
     suf = "" if idioma == "pt" else "-en"
-    t = t.replace("{{TOPO}}", imagem_tema("topo" + suf, alt[0], celular="topo-celular" + suf))
+    t = t.replace("{{TOPO}}", imagem_tema("inicio" + suf, alt[0], celular="inicio-celular" + suf)  # nome novo: o raw do GitHub guarda cache pelo caminho e ignora ?v=)
     t = t.replace("{{TRAJETORIA}}", imagem_tema("trajetoria" + suf, "Trajetória" if idioma == "pt" else "Path", celular="trajetoria-celular" + suf))
     t = t.replace("{{BOTAO}}", imagem_tema("botao" + suf, "davicjc.com", larg="360"))
     t = t.replace("{{NUMEROS}}", imagem_tema("numeros" + suf, alt[1]))
@@ -526,8 +526,8 @@ def montar_readme(idioma):
 if __name__ == "__main__":
     for tema in TEMAS:
         for idioma, suf in (("pt", ""), ("en", "-en")):
-            gravar(f"topo{suf}-{tema}.svg", topo(tema, idioma))
-            gravar(f"topo-celular{suf}-{tema}.svg", topo(tema, idioma, celular=True))
+            gravar(f"inicio{suf}-{tema}.svg", topo(tema, idioma))
+            gravar(f"inicio-celular{suf}-{tema}.svg", topo(tema, idioma, celular=True))
             gravar(f"botao{suf}-{tema}.svg", botao(tema, idioma))
             gravar(f"trajetoria{suf}-{tema}.svg", trajetoria(tema, idioma))
             gravar(f"trajetoria-celular{suf}-{tema}.svg", trajetoria(tema, idioma, celular=True))

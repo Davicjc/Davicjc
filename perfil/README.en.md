@@ -48,23 +48,6 @@
 </tr>
 </table>
 
-## Open source
-
-<table>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/claude-agy"><b>claude-agy</b></a><br><sub>Claude Code plugin that shares the work with agy (Gemini): parallel tasks, images, audio and cross review.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/Speed-CJC"><b>Speed-CJC</b></a><br><sub>Self-hosted speed test with NAT, MTU and route diagnostics. Node.js and SQLite.</sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/Ecolyra"><b>Ecolyra</b></a><br><sub>Real-time translated lyrics that listen to the music, for any player on Windows.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/FaceSafety"><b>Face Safety</b></a><br><sub>Face enrollment and recognition from the camera, in Python. First place in college.</sub></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/toquepad-linux"><b>ToquePad</b></a><br><sub>Your phone becomes a wireless Xbox controller on Linux, straight from the browser, for up to 4 players.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/Davicjc/cjc-tune"><b>CJC Tune</b></a><br><sub>Equalizer and sound effects for the whole Linux desktop.</sub></td>
-</tr>
-</table>
-
 <br>
 
 <p align="center"><sub><a href="https://davicjc.com/trabalhos/">work</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/davicjc">linkedin</a> &nbsp;·&nbsp; <a href="mailto:contato@davicjc.com">contato@davicjc.com</a> &nbsp;·&nbsp; Uberlândia, Brazil · Portuguese and English</sub></p>
