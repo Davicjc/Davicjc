@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="perfil/svg/arvore-escuro.svg?v=19420fcd">
-    <img src="perfil/svg/arvore-claro.svg?v=3d397e47" alt="Árvore de projetos do Davi Castro" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="perfil/svg/arvore-escuro.svg?v=ed17379b">
+    <img src="perfil/svg/arvore-claro.svg?v=19244092" alt="Árvore de projetos do Davi Castro" width="100%">
   </picture>
 </p>
 

@@ -10,6 +10,7 @@ Saídas:
 Para atualizar o perfil: edite perfil/projetos.json (situação, propósito, destaque...) e rode o script —
 ou só faça o commit: a Action .github/workflows/perfil.yml roda ele sozinha.
 """
+import base64
 import hashlib, html, json, math, os, re
 from datetime import date
 
@@ -23,11 +24,11 @@ DADOS = json.load(open(os.path.join(PERFIL, "projetos.json"), encoding="utf-8"))
 P = [p for p in DADOS["projetos"] if p.get("perfil") != "ocultar"]  # "ocultar" some do perfil inteiro
 DATA_REF = date.fromisoformat(DADOS["atualizado"])  # data dos dados, não do relógio: rodar de novo não muda nada
 
-TEMAS = {
-    "escuro": dict(bg="#0d1117", painel="#161b22", linha="#30363d", texto="#e6edf3", fraco="#8b949e",
-                   acento="#58a6ff", pacote="#3fb950", grade="#21262d"),
-    "claro": dict(bg="#ffffff", painel="#f6f8fa", linha="#d0d7de", texto="#1f2328", fraco="#59636e",
-                  acento="#0969da", pacote="#1a7f37", grade="#eaeef2"),
+TEMAS = {  # cores do davicjc.com (assets/v4/v4.css): papel, tinta, verde e sol
+    "escuro": dict(bg="#12110e", painel="#1c1a16", linha="#34302a", texto="#f3efe6", fraco="#a8a093",
+                   acento="#6cc48f", pacote="#f2b23f", grade="#25221d", heroi="#14231a", heroi_linha="#2c4434", ponto="#ebe6da"),
+    "claro": dict(bg="#f6f1e7", painel="#fffdf8", linha="#e2d9c8", texto="#1f1c17", fraco="#5d564b",
+                  acento="#1e7b48", pacote="#f2b23f", grade="#efe8da", heroi="#d9eadb", heroi_linha="#b7d1bd", ponto="#1f1c17"),
 }
 SITUACAO = {  # chave: (cor, PT, EN)
     "no_ar": ("#3fb950", "No ar", "Live"),
@@ -51,15 +52,31 @@ ORIGEM = {  # chave: (PT, EN, ordem)
     "pessoal": ("Projetos pessoais", "Personal projects", 3),
     "estudo": ("Faculdade e estudo", "College & study", 4),
 }
-FONTE = "ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,SFMono-Regular,'Cascadia Code',Consolas,monospace"
+# as fontes do davicjc.com vão embutidas em cada SVG (perfil/fontes/, ver gravar())
+FONTE = "'Plex',ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+MONO = "'Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace"
+DISPLAY = "'Bricolage','Trebuchet MS',ui-sans-serif,sans-serif"
 
 
 def esc(s):
     return html.escape(str(s), quote=True)
 
 
+def _fonte(arq, familia, peso):
+    b = base64.b64encode(open(os.path.join(PERFIL, "fontes", arq), "rb").read()).decode()
+    return f"@font-face{{font-family:'{familia}';font-weight:{peso};src:url(data:font/woff2;base64,{b}) format('woff2')}}"
+
+FONTES_SVG = [("'Bricolage'", lambda: _fonte("bricolage-700.woff2", "Bricolage", 700)),
+              ("'Plex Mono'", lambda: _fonte("plex-mono-500.woff2", "Plex Mono", 500)),
+              ("'Plex',", lambda: _fonte("plex-sans-400.woff2", "Plex", 400) + _fonte("plex-sans-500.woff2", "Plex", 500))]
+
+
 def gravar(nome, conteudo):
+    """Embute só as fontes que o SVG usa: imagem em <img> no GitHub não carrega fonte de fora."""
+    css = "".join(f() for marca, f in FONTES_SVG if marca in conteudo)
+    if css:
+        i = conteudo.index(">") + 1
+        conteudo = conteudo[:i] + f"<style>{css}</style>" + conteudo[i:]
     open(os.path.join(SVG, nome), "w", encoding="utf-8", newline="\n").write(conteudo)
 
 
@@ -80,80 +97,163 @@ def desenhar_traco(comp, atraso, dur=0.7):
             f'dur="{total:.2f}s" fill="freeze"/')
 
 
-# ------------------------------------------------------------------ topo: topologia de rede animada
-def topo(tema, idioma):
+# ------------------------------------------------------------------ topo: o mesmo começo do davicjc.com
+ROSTO = json.load(open(os.path.join(PERFIL, "rosto", "pontos.json"), encoding="utf-8"))  # perfil/rosto/preparar.py
+
+def topo(tema, idioma, celular=False):
+    """Desktop: texto à esquerda e rosto à direita. Celular (tela estreita): tudo empilhado, letra maior."""
     c = TEMAS[tema]
-    W, H = 1200, 340
-    papel = {"pt": ("Desenvolvedor full stack · Infraestrutura de redes", "Uberlândia · MG · Brasil",
-                    ["construo sistemas para operações de campo", "monitoro a rede de um provedor de internet",
-                     "entrego sites que trazem clientes", "automatizo o trabalho repetitivo com IA"]),
-             "en": ("Full-stack developer · Network infrastructure", "Uberlândia · MG · Brazil",
-                    ["I build systems for field operations", "I monitor an internet provider's network",
-                     "I ship websites that bring in clients", "I automate repetitive work with AI"])}[idioma]
-    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-         f'aria-label="Davi Castro — {esc(papel[0])}">',
-         f'<defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{c["grade"]}"/></pattern>'
-         f'<radialGradient id="brilho"><stop offset="0" stop-color="{c["pacote"]}" stop-opacity=".9"/>'
-         f'<stop offset="1" stop-color="{c["pacote"]}" stop-opacity="0"/></radialGradient>'
-         f'<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="{c["bg"]}"/><stop offset=".55" stop-color="{c["bg"]}" stop-opacity="0"/></linearGradient></defs>',
-         f'<rect width="{W}" height="{H}" rx="16" fill="{c["bg"]}"/>',
-         f'<rect width="{W}" height="{H}" rx="16" fill="url(#g)"/>',
-         f'<rect width="{W}" height="{H}" rx="16" fill="url(#fade)"/>',
-         f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="16" fill="none" stroke="{c["linha"]}"/>']
+    larg = 440 if celular else 470
+    alt = larg * ROSTO["proporcao"]
+    W, H = (600, round(590 + alt * 0.9)) if celular else (1200, 640)
+    t = {"pt": dict(rotulo="desenvolvedor full stack · uberlândia, mg", titulo=("Oi, eu sou", "o Davi."),
+                    texto=("Faço sites e sistemas do começo ao fim, da", "tela ao servidor, e cuido da rede de um",
+                           "provedor de internet. Gosto de coisa que", "funciona bem e é gostosa de usar."),
+                    fatos=[("hoje", ("Programador Júnior na", "Audicom Telecom")), ("estudo", ("Sistemas de Informação ·", "Uniube · dez 2026")),
+                           ("moro em", ("Uberlândia, Minas Gerais",)), ("falo", ("Português e inglês avançado",))]),
+         "en": dict(rotulo="full-stack developer · uberlândia, brazil", titulo=("Hi, I'm", "Davi."),
+                    texto=("I build websites and systems end to end,", "from the screen to the server, and I run",
+                           "the network of an internet provider. I like", "things that work well and feel good to use."),
+                    fatos=[("now", ("Junior Developer at", "Audicom Telecom")), ("studying", ("Information Systems ·", "Uniube · Dec 2026")),
+                           ("based in", ("Uberlândia, Brazil",)), ("languages", ("Portuguese and advanced English",))])}[idioma]
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONTE}" role="img" '
+         f'aria-label="{esc(" ".join(t["titulo"]) + " " + " ".join(t["texto"]))}">',
+         f'<rect width="{W}" height="{H}" rx="28" fill="{c["heroi"]}"/>']
+    # rosto de pontos (meio-tom), à direita, como no site
+    ox, oy = ((W - larg) / 2, 590) if celular else (W - larg - 40, (H - alt) / 2 + 6)
+    passo = larg / 63
+    s.append('<g>')
+    for x, y, escuro in ROSTO["pontos"]:
+        # meio-tom: no claro o ponto cresce com o escuro da foto; no escuro, com o claro (senão vira negativo)
+        e = escuro if tema == "claro" else min(1, max(0, (1 - escuro - 0.2) / 0.55)) ** 0.7  # escuro: mais contraste no rosto
+        if e < 0.07:
+            continue
+        e = 0.18 + 0.82 * e
+        cor = c["acento"] if e < 0.36 else c["ponto"]
+        s.append(f'<circle cx="{ox + x * larg:.1f}" cy="{oy + y * larg:.1f}" r="{passo * 0.5 * e:.2f}" fill="{cor}" opacity="{0.55 + 0.4 * e:.2f}"/>')
+    s.append('</g>')
     # texto
-    s.append(f'<g font-family="{FONTE}">'
-             f'<text x="56" y="86" font-family="{MONO}" font-size="15" fill="{c["fraco"]}">~/davicjc<tspan fill="{c["pacote"]}"> ●</tspan>'
-             f'<tspan fill="{c["fraco"]}"> online</tspan>{aparecer(0.1)}</text>'
-             f'<text x="52" y="160" font-size="66" font-weight="700" fill="{c["texto"]}" letter-spacing="-1.5">Davi Castro{aparecer(0.2)}</text>'
-             f'<text x="56" y="200" font-size="21" fill="{c["texto"]}" opacity=".88">{esc(papel[0])}{aparecer(0.45)}</text>'
-             f'<text x="56" y="232" font-size="15" fill="{c["fraco"]}">{esc(papel[1])}{aparecer(0.6)}</text>')
-    # frase que alterna (cada uma 3,5 s)
-    n, d = len(papel[2]), 3.5
-    for i, f in enumerate(papel[2]):
-        ini, fim = i / n, (i + 1) / n
-        k = f"0;{ini + 0.001:.4f};{ini + 0.03:.4f};{fim - 0.03:.4f};{fim:.4f};1"
-        k = ";".join(sorted(set(k.split(";")), key=float)) if i == 0 or i == n - 1 else k
-        vals = "0;0;1;1;0;0"
-        if i == 0:
-            k, vals = f"0;{fim - 0.03:.4f};{fim:.4f};1", "1;1;0;0"
-        elif i == n - 1:
-            k, vals = f"0;{ini:.4f};{ini + 0.03:.4f};1", "0;0;1;1"
-        s.append(f'<text x="56" y="282" font-family="{MONO}" font-size="17" fill="{c["acento"]}" opacity="{1 if i == 0 else 0}">'
-                 f'<tspan fill="{c["fraco"]}">$ </tspan>{esc(f)}'
-                 f'<animate attributeName="opacity" values="{vals}" keyTimes="{k}" dur="{n * d}s" repeatCount="indefinite"/></text>')
-    s.append("</g>")
-    # topologia
-    cx, cy = 930, 172
-    nos = [("web", 790, 78), ("sistemas" if idioma == "pt" else "systems", 1075, 78), ("redes" if idioma == "pt" else "networks", 760, 228),
-           ("IA" if idioma == "pt" else "AI", 1100, 236), ("clientes" if idioma == "pt" else "clients", 930, 304), ("dados" if idioma == "pt" else "data", 930, 44)]
-    anel = [0, 5, 1, 3, 4, 2, 0]
-    for a, b in zip(anel, anel[1:]):
-        (_, x1, y1), (_, x2, y2) = nos[a], nos[b]
-        s.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c["linha"]}" stroke-width="1" stroke-dasharray="3 5" opacity=".8"/>')
-    for i, (rot, x, y) in enumerate(nos):
-        comp = math.hypot(x - cx, y - cy)
-        s.append(f'<line x1="{cx}" y1="{cy}" x2="{x}" y2="{y}" stroke="{c["acento"]}" stroke-width="1.6" opacity=".55" '
-                 f'{desenhar_traco(comp, 0.3 + i * 0.12)}></line>')
-    for i, (rot, x, y) in enumerate(nos):  # pacotes indo e voltando
-        ida, dur = f"M{cx},{cy} L{x},{y}", 2.2 + (i % 3) * 0.5
-        for j, caminho in enumerate((ida, f"M{x},{y} L{cx},{cy}")):
-            atraso = round(1.2 + i * 0.37 + j * dur / 2, 2)
-            s.append(f'<g opacity="0"><circle r="9" fill="url(#brilho)"/><circle r="3" fill="{c["pacote"]}"/>'
-                     f'<animateMotion path="{caminho}" dur="{dur}s" begin="{atraso}s" repeatCount="indefinite"/>'
-                     f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="{dur}s" begin="{atraso}s" repeatCount="indefinite"/></g>')
-    for i, (rot, x, y) in enumerate(nos):
-        s.append(f'<g font-family="{MONO}">'
-                 f'<circle cx="{x}" cy="{y}" r="7" fill="{c["painel"]}" stroke="{c["acento"]}" stroke-width="2">'
-                 f'<animate attributeName="r" values="6;8;6" dur="3s" begin="{i * 0.4}s" repeatCount="indefinite"/></circle>'
-                 f'<text x="{x}" y="{y + (-16 if y < cy else 26)}" text-anchor="middle" font-size="13" fill="{c["fraco"]}">{esc(rot)}</text>'
-                 f'{aparecer(0.5 + i * 0.1)}</g>')
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="40" fill="{c["painel"]}" stroke="{c["acento"]}" stroke-width="2"/>'
-             f'<circle cx="{cx}" cy="{cy}" r="40" fill="none" stroke="{c["acento"]}" stroke-width="2">'
-             f'<animate attributeName="r" values="40;58" dur="2.6s" repeatCount="indefinite"/>'
-             f'<animate attributeName="opacity" values=".6;0" dur="2.6s" repeatCount="indefinite"/></circle>'
-             f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" font-family="{MONO}" font-size="14" font-weight="600" fill="{c["texto"]}">davicjc</text>')
+    x0 = 40 if celular else 64
+    tam, ty, py = (78, 170, 300) if celular else (96, 186, 346)
+    s.append(f'<text x="{x0}" y="{80 if celular else 92}" font-family="{MONO}" font-size="{18 if celular else 16}" fill="{c["acento"]}">{esc(t["rotulo"])}</text>')
+    for i, linha in enumerate(t["titulo"]):
+        s.append(f'<text x="{x0 - 4}" y="{ty + i * tam * 0.96:.0f}" font-family="{DISPLAY}" font-size="{tam}" font-weight="700" letter-spacing="-3" fill="{c["texto"]}">{esc(linha)}</text>')
+    for i, linha in enumerate(t["texto"]):
+        s.append(f'<text x="{x0}" y="{py + i * 31}" font-size="{22 if celular else 21}" fill="{c["fraco"]}">{esc(linha)}</text>')
+    # fatos em grade 2×2, com fio em cima (como o site)
+    for i, (rot, val) in enumerate(t["fatos"]):
+        fx, fy = x0 + (i % 2) * (270 if celular else 290), (468 if celular else 490) + (i // 2) * 88
+        s.append(f'<line x1="{fx}" y1="{fy - 24}" x2="{fx + (250 if celular else 270)}" y2="{fy - 24}" stroke="{c["heroi_linha"]}" stroke-width="1.2"/>')
+        s.append(f'<text x="{fx}" y="{fy}" font-family="{MONO}" font-size="14" fill="{c["acento"]}">{esc(rot)}</text>')
+        for j, v in enumerate(val):
+            s.append(f'<text x="{fx}" y="{fy + 24 + j * 22}" font-size="17" font-weight="500" fill="{c["texto"]}">{esc(v)}</text>')
     s.append("</svg>")
     return "".join(s)
+
+
+# ------------------------------------------------------------------ trajetória (linha do tempo)
+TRAJETORIA = {
+    "pt": [("2023", "Início da faculdade", "Uniube · Sistemas de Informação", "O Face Safety, de reconhecimento facial, ficou em 1º entre 60 projetos.", ""),
+           ("dez 2023", "Relacionamento empresarial bilíngue", "Algar Telecom", "Time de atacado: suporte técnico em inglês para Verizon, BT e China Telecom.", ""),
+           ("2024", "Web pra Você", "freelas", "Mais de 20 sites e sistemas para pequenas e médias empresas, do desenho ao ar.", ""),
+           ("set 2025", "Analista de Suporte", "Audicom Telecom", "A rede de um provedor por dentro: servidores, VPN, Grafana e Zabbix.", ""),
+           ("jul 2026", "Programador Júnior", "Audicom Telecom", "Sistemas internos, catracas com biometria e reconhecimento facial, SSO.", "hoje"),
+           ("dez 2026", "Formatura", "Uniube", "Bacharel em Sistemas de Informação.", "logo")],
+    "en": [("2023", "Started college", "Uniube · Information Systems", "Face Safety, a face-recognition system, took 1st place among 60 projects.", ""),
+           ("Dec 2023", "Bilingual business relations", "Algar Telecom", "Wholesale team: technical support in English for Verizon, BT and China Telecom.", ""),
+           ("2024", "Web pra Você", "freelance", "20+ websites and systems for small and mid-sized businesses, from design to launch.", ""),
+           ("Sep 2025", "Support Analyst", "Audicom Telecom", "An internet provider's network from the inside: servers, VPN, Grafana, Zabbix.", ""),
+           ("Jul 2026", "Junior Developer", "Audicom Telecom", "Internal systems, turnstiles with biometrics and face recognition, SSO.", "now"),
+           ("Dec 2026", "Graduation", "Uniube", "Bachelor's degree in Information Systems.", "soon")],
+}
+
+
+def quebrar(t, n):
+    linhas, atual = [], ""
+    for p in t.split():
+        if atual and len(atual) + 1 + len(p) > n:
+            linhas.append(atual); atual = p
+        else:
+            atual = f"{atual} {p}".strip()
+    return linhas + ([atual] if atual else [])
+
+
+def trajetoria(tema, idioma, celular=False):
+    c = TEMAS[tema]
+    itens = TRAJETORIA[idioma]
+    rot = " · ".join(f"{d}: {t}, {o}" for d, t, o, _, _ in itens)
+    if not celular:
+        W, col = 1200, 184
+        x0, ly = 64, 118
+        s = [None, None]  # svg e fundo entram no fim, quando a altura for conhecida
+        ymax = 0
+        fim = x0 + col * (len(itens) - 1) + 7
+        s.append(f'<line x1="{x0}" y1="{ly}" x2="{fim - col}" y2="{ly}" stroke="{c["acento"]}" stroke-width="2"/>')
+        s.append(f'<line x1="{fim - col}" y1="{ly}" x2="{fim}" y2="{ly}" stroke="{c["acento"]}" stroke-width="2" stroke-dasharray="4 6"/>')
+        for i, (data, titulo, org, texto, selo) in enumerate(itens):
+            x = x0 + i * col
+            s.append(f'<text x="{x}" y="{ly - 30}" font-family="{MONO}" font-size="14" fill="{c["acento"]}">{esc(data)}</text>')
+            if selo:
+                cx = x + 8 * len(data) + 18
+                cor = c["pacote"] if selo in ("hoje", "now") else c["fraco"]
+                s.append(f'<text x="{cx}" y="{ly - 30}" font-family="{MONO}" font-size="12" fill="{cor}">{esc(selo)}</text>')
+            if selo in ("hoje", "now"):
+                s.append(f'<circle cx="{x + 7}" cy="{ly}" r="13" fill="{c["acento"]}" opacity=".18"/>')
+            vazio = selo in ("logo", "soon")
+            s.append(f'<circle cx="{x + 7}" cy="{ly}" r="7" fill="{c["painel"] if vazio else c["acento"]}" stroke="{c["acento"]}" stroke-width="2"/>')
+            y = ly + 44
+            for l in quebrar(titulo, 15):
+                s.append(f'<text x="{x}" y="{y}" font-family="{DISPLAY}" font-size="18" font-weight="700" fill="{c["texto"]}">{esc(l)}</text>'); y += 22
+            y += 2
+            for l in quebrar(org, 21):
+                s.append(f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="12.5" fill="{c["fraco"]}">{esc(l)}</text>'); y += 17
+            y += 12
+            for l in quebrar(texto, 23):
+                s.append(f'<text x="{x}" y="{y}" font-size="14.5" fill="{c["fraco"]}">{esc(l)}</text>'); y += 21
+            ymax = max(ymax, y)
+        H = ymax + 14
+        s[0] = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONTE}" role="img" aria-label="{esc(rot)}">'
+        s[1] = f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="{c["painel"]}" stroke="{c["linha"]}"/>'
+        s.append("</svg>")
+        return "".join(s)
+    # celular: vertical, letra grande
+    W, x0, lx = 600, 92, 48
+    blocos, y = [], 64
+    for data, titulo, org, texto, selo in itens:
+        tl, dl = quebrar(titulo, 26), quebrar(texto, 38)
+        h = 30 + len(tl) * 34 + 30 + len(dl) * 29 + 40
+        blocos.append((y, data, tl, org, dl, selo)); y += h
+    H = y + 10
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONTE}" role="img" aria-label="{esc(rot)}">',
+         f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="{c["painel"]}" stroke="{c["linha"]}"/>',
+         f'<line x1="{lx}" y1="{blocos[0][0] - 6}" x2="{lx}" y2="{blocos[-1][0] - 6}" stroke="{c["acento"]}" stroke-width="2"/>']
+    for by, data, tl, org, dl, selo in blocos:
+        vazio = selo in ("logo", "soon")
+        if selo in ("hoje", "now"):
+            s.append(f'<circle cx="{lx}" cy="{by - 6}" r="15" fill="{c["acento"]}" opacity=".18"/>')
+        s.append(f'<circle cx="{lx}" cy="{by - 6}" r="8" fill="{c["painel"] if vazio else c["acento"]}" stroke="{c["acento"]}" stroke-width="2"/>')
+        s.append(f'<text x="{x0}" y="{by}" font-family="{MONO}" font-size="18" fill="{c["acento"]}">{esc(data)}'
+                 + (f'<tspan fill="{c["pacote"] if selo in ("hoje", "now") else c["fraco"]}" font-size="15">  {esc(selo)}</tspan>' if selo else "") + '</text>')
+        y = by + 40
+        for l in tl:
+            s.append(f'<text x="{x0}" y="{y}" font-family="{DISPLAY}" font-size="28" font-weight="700" fill="{c["texto"]}">{esc(l)}</text>'); y += 34
+        s.append(f'<text x="{x0}" y="{y}" font-family="{MONO}" font-size="16" fill="{c["fraco"]}">{esc(org)}</text>'); y += 34
+        for l in dl:
+            s.append(f'<text x="{x0}" y="{y}" font-size="20" fill="{c["fraco"]}">{esc(l)}</text>'); y += 29
+    s.append("</svg>")
+    return "".join(s)
+
+
+# ------------------------------------------------------------------ botão para o site
+def botao(tema, idioma):
+    c = TEMAS[tema]
+    txt = "Conheça meu trabalho em davicjc.com" if idioma == "pt" else "See my work at davicjc.com"
+    W, H = 520, 64
+    fundo, letra = (c["texto"], c["bg"])
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONTE}" role="img" aria-label="{esc(txt)}">'
+            f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="{(H - 2) / 2}" fill="{fundo}"/>'
+            f'<text x="{W / 2 - 14}" y="{H / 2 + 6}" text-anchor="middle" font-size="19" font-weight="500" fill="{letra}">{esc(txt)}</text>'
+            f'<path d="M{W - 70} {H / 2}h22m-8-8 8 8-8 8" fill="none" stroke="{letra}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
 # ------------------------------------------------------------------ números
@@ -176,7 +276,7 @@ def numeros(tema, idioma):
         s.append(f'<g>{aparecer(0.15 * i, 0.5)}'
                  f'<rect x="{x + .5:.1f}" y=".5" width="{larg - 1:.1f}" height="{H - 1}" rx="12" fill="{c["painel"]}" stroke="{c["linha"]}"/>'
                  f'<rect x="{x + 20:.1f}" y="22" width="26" height="3" rx="1.5" fill="{c["acento"]}"/>'
-                 f'<text x="{x + 20:.1f}" y="80" font-size="44" font-weight="700" fill="{c["texto"]}" letter-spacing="-1">{v}</text>'
+                 f'<text x="{x + 20:.1f}" y="80" font-family="{DISPLAY}" font-size="46" font-weight="700" fill="{c["texto"]}" letter-spacing="-1.5">{v}</text>'
                  f'<text x="{x + 20:.1f}" y="108" font-size="15" fill="{c["fraco"]}">{esc(t)}</text></g>')
     s.append("</svg>")
     return "".join(s)
@@ -303,9 +403,14 @@ def versao(nome):
     return hashlib.sha1(open(os.path.join(SVG, nome), "rb").read()).hexdigest()[:8]
 
 
-def imagem_tema(base, alt, larg="100%"):
+def imagem_tema(base, alt, larg="100%", celular=None):
     escuro, claro = f"{base}-escuro.svg", f"{base}-claro.svg"
-    return (f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="perfil/svg/{escuro}?v={versao(escuro)}">\n'
+    cel = ""
+    if celular:  # tela estreita: versão empilhada (o 1º <source> que casar vence)
+        ce, cc = f"{celular}-escuro.svg", f"{celular}-claro.svg"
+        cel = (f'  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="perfil/svg/{ce}?v={versao(ce)}">\n'
+               f'  <source media="(max-width: 600px)" srcset="perfil/svg/{cc}?v={versao(cc)}">\n')
+    return (f'<picture>\n{cel}  <source media="(prefers-color-scheme: dark)" srcset="perfil/svg/{escuro}?v={versao(escuro)}">\n'
             f'  <img src="perfil/svg/{claro}?v={versao(claro)}" alt="{esc(alt)}" width="{larg}">\n</picture>')
 
 
@@ -317,8 +422,8 @@ def cartao(p, idioma, inteiro=False, largura_img=None):
         img = p["imagem"]
     link = p["site"] or (None if p["privado"] else f"https://github.com/Davicjc/{p['repo']}")
     sit = p["situacao"]
-    selo = f'{EMOJI[sit]} {SITUACAO[sit][1 if idioma == "pt" else 2]}'
-    tag = ("🔒 Privado" if idioma == "pt" else "🔒 Private") if p["privado"] else ""
+    selo = SITUACAO[sit][1 if idioma == "pt" else 2]
+    tag = ("privado" if idioma == "pt" else "private") if p["privado"] else ""
     texto = (p.get("proposito_en") or p["proposito"]) if idioma == "en" else p["proposito"]
     w = largura_img or ("50%" if inteiro else "100%")
     figura = f'<img src="{img}" alt="{esc(p["titulo"])}" width="{w}">' if img else ""
@@ -358,8 +463,8 @@ def grade(lista, idioma):
 def bloco_destaques(idioma):
     proprios = [p for p in P if p["perfil"] == "destaque" and p["origem"] in ("pessoal", "estudo")]
     outros = [p for p in P if p["perfil"] == "destaque" and p["origem"] not in ("pessoal", "estudo")]
-    t = {"pt": ("### 🧪 Projetos próprios", "### 🤝 Feitos para clientes e empresa"),
-         "en": ("### 🧪 My own projects", "### 🤝 Built for clients & company")}[idioma]
+    t = {"pt": ("### Projetos meus", "### Feitos para clientes e para a empresa"),
+         "en": ("### My own projects", "### Built for clients and for my company")}[idioma]
     return f"{t[0]}\n\n{grade(proprios, idioma)}\n\n{t[1]}\n\n{grade(outros, idioma)}"
 
 
@@ -405,21 +510,27 @@ def projetos_md():
 
 def montar_readme(idioma):
     t = open(os.path.join(PERFIL, f"README.{idioma}.md"), encoding="utf-8").read()
-    alt = {"pt": ("Davi Castro — desenvolvedor full stack e infraestrutura de redes", "Números", "Mapa dos projetos"),
-           "en": ("Davi Castro — full-stack developer and network infrastructure", "Numbers", "Project map")}[idioma]
+    alt = {"pt": ("Davi Castro, desenvolvedor full stack e infraestrutura de redes", "Números", "Mapa dos projetos"),
+           "en": ("Davi Castro, full-stack developer and network infrastructure", "Numbers", "Project map")}[idioma]
     suf = "" if idioma == "pt" else "-en"
-    t = t.replace("{{TOPO}}", imagem_tema("topo" + suf, alt[0]))
+    t = t.replace("{{TOPO}}", imagem_tema("topo" + suf, alt[0], celular="topo-celular" + suf))
+    t = t.replace("{{TRAJETORIA}}", imagem_tema("trajetoria" + suf, "Trajetória" if idioma == "pt" else "Path", celular="trajetoria-celular" + suf))
+    t = t.replace("{{BOTAO}}", imagem_tema("botao" + suf, "davicjc.com", larg="360"))
     t = t.replace("{{NUMEROS}}", imagem_tema("numeros" + suf, alt[1]))
     t = t.replace("{{MAPA}}", imagem_tema("mapa" + suf, alt[2]))
     t = t.replace("{{DESTAQUES}}", bloco_destaques(idioma))
     t = t.replace("{{DATA}}", DATA_REF.strftime("%d/%m/%Y" if idioma == "pt" else "%Y-%m-%d"))
-    return "<!-- Gerado por perfil/gerar.py — edite perfil/README." + idioma + ".md e perfil/projetos.json. -->\n" + t
+    return "<!-- Gerado por perfil/gerar.py. Edite perfil/README." + idioma + ".md e perfil/projetos.json. -->\n" + t
 
 
 if __name__ == "__main__":
     for tema in TEMAS:
         for idioma, suf in (("pt", ""), ("en", "-en")):
             gravar(f"topo{suf}-{tema}.svg", topo(tema, idioma))
+            gravar(f"topo-celular{suf}-{tema}.svg", topo(tema, idioma, celular=True))
+            gravar(f"botao{suf}-{tema}.svg", botao(tema, idioma))
+            gravar(f"trajetoria{suf}-{tema}.svg", trajetoria(tema, idioma))
+            gravar(f"trajetoria-celular{suf}-{tema}.svg", trajetoria(tema, idioma, celular=True))
             gravar(f"numeros{suf}-{tema}.svg", numeros(tema, idioma))
             gravar(f"mapa{suf}-{tema}.svg", mapa(tema, idioma))
             gravar(f"arvore{suf}-{tema}.svg", arvore(tema, idioma))
